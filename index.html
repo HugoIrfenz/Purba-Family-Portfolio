@@ -85,16 +85,39 @@
   <!-- Gate: kuis adat Batak (3 jawaban benar per akses) -->
   <div id="gate" class="gate hidden">
     <div class="gate-card">
-      <div class="brand-mark large"><img src="assets/batak-house.png" alt="Rumah adat Batak" /></div>
-      <h2>Purba Sidagambir</h2>
-      <p class="muted">Arsip ini khusus untuk keluarga. Jawab <b>3 pertanyaan adat</b> dengan benar untuk masuk:</p>
-      <p id="gateProgress" class="gate-progress"></p>
-      <p id="gateQuestion" class="gate-question"></p>
-      <form id="gateForm">
-        <input id="gateAnswer" type="text" placeholder="Ketik jawabanmu..." autocomplete="off" />
-        <button type="submit" class="btn primary">Jawab</button>
-      </form>
-      <p id="gateError" class="gate-error hidden">Jawaban belum tepat. Coba lagi, atau tanya ke admin keluarga.</p>
+      <div class="gate-heading">
+        <div class="brand-mark large"><img src="assets/batak-house.png" alt="Rumah adat Batak" /></div>
+        <h2>Purba Sidagambir</h2>
+        <p class="muted">Arsip khusus keluarga — jawab <b>3 pertanyaan adat</b> untuk membuka arsip.</p>
+      </div>
+      <div class="captcha-widget" id="captchaWidget" data-state="idle">
+        <div class="captcha-check-row">
+          <span class="captcha-checkbox" id="gateCheckbox" aria-hidden="true">
+            <span class="captcha-spinner"></span>
+            <svg class="captcha-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.2 4.2L19 7" />
+            </svg>
+          </span>
+          <div class="captcha-check-copy">
+            <strong>Verifikasi keluarga</strong>
+            <span id="gateCaptchaStatus" role="status" aria-live="polite">Jawab pertanyaan adat untuk melanjutkan</span>
+          </div>
+          <div class="captcha-brand" aria-hidden="true">
+            <img src="assets/batak-house.png" alt="" />
+            <span>BATAK<small>VERIFIKASI</small></span>
+          </div>
+        </div>
+        <div class="captcha-question-panel">
+          <p id="gateProgress" class="gate-progress"></p>
+          <p id="gateQuestion" class="gate-question"></p>
+          <form id="gateForm">
+            <label class="sr-only" for="gateAnswer">Jawaban pertanyaan adat</label>
+            <input id="gateAnswer" type="text" placeholder="Ketik jawabanmu..." autocomplete="off" />
+            <button id="gateSubmit" type="submit" class="btn primary">Jawab</button>
+          </form>
+          <p id="gateError" class="gate-error hidden">Jawaban belum tepat. Coba lagi, atau tanya ke admin keluarga.</p>
+        </div>
+      </div>
       <button type="button" id="gateBack" class="btn small gate-back">Kembali ke beranda</button>
     </div>
   </div>

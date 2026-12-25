@@ -714,6 +714,7 @@
         renderGateQuestion();
       }).catch(function (error) {
         state.gateQuiz = null;
+        setGateThemeState('error', 'Verifikasi tidak dapat dimuat. Coba lagi.');
         $('gateQuestion').textContent = error.message || 'Gate tidak dapat dimuat.';
         $('gateError').classList.remove('hidden');
       });
@@ -725,15 +726,29 @@
     renderGateQuestion();
   }
 
+  function setGateThemeState(state, message) {
+    var widget = $('captchaWidget');
+    var status = $('gateCaptchaStatus');
+    var answer = $('gateAnswer');
+    var submit = $('gateSubmit');
+    var busy = state === 'loading' || state === 'success';
+    if (widget) widget.setAttribute('data-state', state);
+    if (status && message) status.textContent = message;
+    if (answer) answer.disabled = busy;
+    if (submit) submit.disabled = busy;
+  }
+
   function renderGateQuestion() {
     var quiz = state.gateQuiz;
     if (!quiz) return;
     if (quiz.loading || !quiz.list.length) {
+      setGateThemeState('loading', 'Menyiapkan verifikasi keluarga...');
       $('gateProgress').textContent = 'Menyiapkan pertanyaan...';
       $('gateQuestion').textContent = 'Memuat pertanyaan adat dari server...';
       return;
     }
     var q = quiz.list[quiz.index];
+    setGateThemeState('idle', 'Jawab pertanyaan adat untuk melanjutkan');
     $('gateProgress').textContent = 'Pertanyaan ' + (quiz.index + 1) + ' dari ' + quiz.list.length;
     $('gateQuestion').textContent = q.q;
     $('gateAnswer').value = '';
@@ -743,20 +758,26 @@
 
   function submitGateAnswer() {
     var quiz = state.gateQuiz;
-    if (!quiz || !quiz.list.length || quiz.loading) return;
+    if (!quiz || !quiz.list.length || quiz.loading || quiz.busy) return;
     var q = quiz.list[quiz.index];
     if (REMOTE) {
-      if (quiz.busy) return;
       quiz.busy = true;
+      setGateThemeState('loading', 'Memeriksa jawaban...');
       var answer = $('gateAnswer').value;
       window.PurbaRemote.answerGate(quiz.challengeId, q.id, answer).then(async function (result) {
-        quiz.busy = false;
+        if (state.gateQuiz !== quiz) return;
         if (!result.correct) {
+          quiz.busy = false;
+          setGateThemeState('error', 'Jawaban belum tepat — coba lagi.');
           $('gateError').textContent = 'Jawaban belum tepat. Sisa percobaan: ' + result.attemptsLeft + '.';
           $('gateError').classList.remove('hidden');
           $('gateAnswer').value = '';
+          $('gateAnswer').focus();
           return;
         }
+        setGateThemeState('success', result.completed ? 'Terverifikasi — membuka arsip...' : 'Jawaban benar — menyiapkan pertanyaan berikutnya...');
+        await new Promise(function (resolve) { setTimeout(resolve, 450); });
+        if (state.gateQuiz !== quiz) return;
         if (result.completed) {
           state.gateQuiz = null;
           await window.PurbaRemote.refreshFamily();
@@ -765,11 +786,13 @@
           toast('Terverifikasi. Selamat datang di arsip keluarga!');
         } else {
           quiz.index = result.nextIndex;
+          quiz.busy = false;
           renderGateQuestion();
           toast('Benar! Lanjut ke pertanyaan berikutnya.');
         }
       }).catch(function (error) {
         quiz.busy = false;
+        setGateThemeState('error', error.message || 'Jawaban tidak dapat diverifikasi.');
         $('gateError').textContent = error.message || 'Jawaban tidak dapat diverifikasi.';
         $('gateError').classList.remove('hidden');
         if (error.status === 410 || error.status === 409) state.gateQuiz = null;
@@ -777,24 +800,32 @@
       return;
     }
     if (checkGateAnswer(q, $('gateAnswer').value)) {
-      quiz.index++;
-      if (quiz.index >= quiz.list.length) {
-        try { sessionStorage.setItem('purbaGateOk', '1'); } catch (e) { /* abaikan */ }
-        state.gateQuiz = null;
-        hideGate();
-        renderAuthUI();
-        toast('Terverifikasi. Selamat datang di arsip keluarga!');
-      } else {
-        renderGateQuestion();
-        toast('Benar! Lanjut ke pertanyaan berikutnya.');
-      }
+      quiz.busy = true;
+      setGateThemeState('success', quiz.index + 1 >= quiz.list.length ? 'Terverifikasi — membuka arsip...' : 'Jawaban benar — menyiapkan pertanyaan berikutnya...');
+      setTimeout(function () {
+        if (state.gateQuiz !== quiz) return;
+        quiz.index++;
+        quiz.busy = false;
+        if (quiz.index >= quiz.list.length) {
+          try { sessionStorage.setItem('purbaGateOk', '1'); } catch (e) { /* abaikan */ }
+          state.gateQuiz = null;
+          hideGate();
+          renderAuthUI();
+          toast('Terverifikasi. Selamat datang di arsip keluarga!');
+        } else {
+          renderGateQuestion();
+          toast('Benar! Lanjut ke pertanyaan berikutnya.');
+        }
+      }, 450);
     } else {
+      setGateThemeState('error', 'Jawaban belum tepat — coba lagi.');
       $('gateError').classList.remove('hidden');
       var card = document.querySelector('.gate-card');
       card.classList.remove('shake');
       void card.offsetWidth;
       card.classList.add('shake');
       $('gateAnswer').value = '';
+      $('gateAnswer').focus();
     }
   }
 
