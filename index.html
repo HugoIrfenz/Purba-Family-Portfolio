@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f6f73" />
+  <title>Purba Sidagambir — Arsip Keluarga</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Bar utilitas: login admin di kiri atas -->
+  <div class="utility-bar">
+    <div id="authArea" class="auth-area"></div>
+    <div class="utility-right">
+      <span id="gateStatus" class="gate-status muted small"></span>
+      <button type="button" id="themeToggle" class="btn small theme-btn" title="Mode terang / gelap"></button>
+    </div>
+  </div>
+
+  <!-- Landing page publik -->
+  <section id="pageLanding" class="hidden"></section>
+
+  <!-- Aplikasi arsip (setelah gate) -->
+  <div id="pageApp" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><img src="assets/batak-house.png" alt="Rumah adat Batak" /></div>
+        <div>
+          <h1 id="appTitle">Purba Sidagambir</h1>
+          <p id="appSubtitle" class="muted">Arsip Keluarga &amp; Silsilah</p>
+        </div>
+      </div>
+      <div id="stats" class="stats"></div>
+    </header>
+
+    <section class="controls">
+      <input id="search" type="search" placeholder="Cari nama, julukan, kota, atau cabang..." autocomplete="off" />
+      <div class="tabs" id="viewTabs">
+        <button type="button" data-view="tree" class="active">Pohon</button>
+        <button type="button" data-view="directory">Direktori</button>
+        <button type="button" data-view="cities">Kota</button>
+        <button type="button" data-view="stats">Statistik</button>
+        <button type="button" data-view="quickfill" id="quickfillTab" class="hidden">Isi Cepat</button>
+      </div>
+      <select id="statusFilter" title="Filter status">
+        <option value="all">Semua status</option>
+        <option value="hidup">Hidup</option>
+        <option value="meninggal">Sudah berpulang</option>
+        <option value="unknown">Status belum diisi</option>
+      </select>
+      <select id="genFilter" title="Filter generasi">
+        <option value="all">Semua generasi</option>
+      </select>
+      <button type="button" id="editToggle" class="btn hidden">Mode Edit</button>
+    </section>
+
+    <section id="editBar" class="edit-bar hidden">
+      <button type="button" id="addMember" class="btn primary">Tambah Anggota</button>
+      <button type="button" id="exportData" class="btn">Export data</button>
+      <label class="btn file-btn" id="importBtn" for="importFile">Import data</label>
+      <input type="file" id="importFile" accept=".js,.json" hidden />
+      <button type="button" id="resetData" class="btn danger">Reset</button>
+      <span id="editBarNote" class="muted small"></span>
+    </section>
+
+    <p id="searchStatus" class="search-status"></p>
+
+    <div id="appLayout">
+      <main id="view"></main>
+      <aside id="panel" class="panel hidden">
+        <button type="button" id="panelClose" class="modal-close" title="Tutup"></button>
+        <div id="panelBody"></div>
+      </aside>
+    </div>
+
+    <footer class="footer muted small">
+      Data gabungan dari arsip HTML lama &amp; aplikasi AncestryLine. Label "Perlu verifikasi" menandai data yang belum dikonfirmasi.
+    </footer>
+  </div>
+
+  <!-- Admin center -->
+  <section id="pageAdmin" class="hidden"></section>
+
+  <!-- Gate: kuis adat Batak (3 jawaban benar per akses) -->
+  <div id="gate" class="gate hidden">
+    <div class="gate-card">
+      <div class="brand-mark large"><img src="assets/batak-house.png" alt="Rumah adat Batak" /></div>
+      <h2>Purba Sidagambir</h2>
+      <p class="muted">Arsip ini khusus untuk keluarga. Jawab <b>3 pertanyaan adat</b> dengan benar untuk masuk:</p>
+      <p id="gateProgress" class="gate-progress"></p>
+      <p id="gateQuestion" class="gate-question"></p>
+      <form id="gateForm">
+        <input id="gateAnswer" type="text" placeholder="Ketik jawabanmu..." autocomplete="off" />
+        <button type="submit" class="btn primary">Jawab</button>
+      </form>
+      <p id="gateError" class="gate-error hidden">Jawaban belum tepat. Coba lagi, atau tanya ke admin keluarga.</p>
+      <button type="button" id="gateBack" class="btn small gate-back">Kembali ke beranda</button>
+    </div>
+  </div>
+
+  <!-- Modal login admin -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card narrow">
+      <button type="button" id="modalClose" class="modal-close" title="Tutup"></button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Laporan cetak / PDF -->
+  <div id="printReport"></div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="runtime-config.js"></script>
+  <script src="boot.js"></script>
+</body>
+</html>

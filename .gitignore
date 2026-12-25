@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vercel/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Private family data and local-only material
+data/family.js
+README.local.md
+TEMPLATE-*.txt
+FORM-*.txt
+assets/foto/*
+
+# Local-only generators/tests contain private names or answer keys
+tools/build-data.mjs
+tools/make-form.mjs
+tools/make-template.mjs
+tools/smoke-test.local.cjs
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

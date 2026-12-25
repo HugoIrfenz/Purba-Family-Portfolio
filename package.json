@@ -1,0 +1,20 @@
+{
+  "name": "purba-family-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Public frontend and private Supabase-backed family archive",
+  "scripts": {
+    "build": "node tools/build-public.mjs",
+    "test": "node --check app.js && node tools/smoke-test.cjs && node tools/test-server.cjs && node tools/test-remote.cjs",
+    "check:public": "node tools/check-public.cjs",
+    "migrate": "node tools/migrate-to-supabase.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.49.0",
+    "cookie": "^1.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
