@@ -191,7 +191,7 @@
     uploadPhoto: uploadPhoto,
     preparePayload: preparePayload,
     exportData: exportData,
-    startGate: function () { return api('/api/gate/start', { method: 'POST', body: {} }); },
+    startGate: function () { return api('/api/gate/answer?action=start', { method: 'POST', body: {} }); },
     answerGate: function (challengeId, questionId, answer) {
       return api('/api/gate/answer', {
         method: 'POST',
@@ -199,7 +199,7 @@
       });
     },
     logout: function () { return api('/api/auth/logout', { method: 'POST', body: {} }); },
-    logoutGate: function () { return api('/api/gate/logout', { method: 'POST', body: {} }); },
+    logoutGate: function () { return api('/api/gate/answer?action=logout', { method: 'POST', body: {} }); },
   };
 
   boot();

@@ -2,6 +2,11 @@
   "buildCommand": "node tools/build-public.mjs",
   "outputDirectory": "dist",
   "framework": null,
+  "rewrites": [
+    { "source": "/api/gate/start", "destination": "/api/gate/answer?action=start" },
+    { "source": "/api/gate/logout", "destination": "/api/gate/answer?action=logout" },
+    { "source": "/api/auth/me", "destination": "/api/auth/logout?action=me" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

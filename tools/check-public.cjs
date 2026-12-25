@@ -95,6 +95,11 @@ for (const dir of ['server', 'api']) {
 // Do not accidentally scan private generator/test files through a broad tools
 // glob. Only the explicit public tool allowlist above is included.
 
+const apiFunctionFiles = walk(path.join(root, 'api'), []).filter((file) => file.endsWith('.js'));
+if (apiFunctionFiles.length > 12) {
+  errors.push('Vercel Hobby allows at most 12 serverless functions; found ' + apiFunctionFiles.length + '.');
+}
+
 const distFiles = walk(path.join(root, 'dist'), []);
 const distAllow = new Set([
   'app.js', 'boot.js', 'remote.js', 'runtime-config.js', 'index.html', 'style.css',
