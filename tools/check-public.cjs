@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const errors = [];
 const warnings = [];
 const exactPublic = new Set([
-  '.env.example', '.gitignore', 'README.md', 'app.js', 'boot.js', 'remote.js',
+  '.env.example', '.gitignore', '.vercelignore', 'README.md', 'app.js', 'boot.js', 'remote.js',
   'runtime-config.js', 'index.html', 'style.css', 'package.json', 'package-lock.json',
   'vercel.json', 'data/family.example.js', 'supabase/schema.sql',
   'assets/batak-house.png', 'assets/hero-toba.jpg', 'assets/rumah-bolon.jpg',
@@ -111,6 +111,24 @@ for (const file of distFiles) {
 const runtimePath = path.join(root, 'dist', 'runtime-config.js');
 if (fs.existsSync(runtimePath) && !fs.readFileSync(runtimePath, 'utf8').includes('window.PURBA_MODE="remote"')) {
   errors.push('dist/runtime-config.js is not remote-only.');
+}
+
+// Vercel source uploads need their own ignore file; .gitignore alone is not
+// sufficient for every CLI upload path.
+const vercelIgnorePath = path.join(root, '.vercelignore');
+const requiredVercelIgnore = [
+  'data/family.js', 'README.local.md', 'TEMPLATE-*.txt', 'FORM-*.txt',
+  'assets/foto', 'tools/build-data.mjs', 'tools/make-form.mjs',
+  'tools/make-template.mjs', 'tools/smoke-test.local.cjs', 'supabase/.temp',
+  '.env', '.env.*',
+];
+if (!fs.existsSync(vercelIgnorePath)) {
+  errors.push('Missing .vercelignore deployment safeguard.');
+} else {
+  const ignoreLines = fs.readFileSync(vercelIgnorePath, 'utf8').split(/\r?\n/).map((line) => line.trim());
+  for (const pattern of requiredVercelIgnore) {
+    if (!ignoreLines.includes(pattern)) errors.push('Missing .vercelignore rule: ' + pattern);
+  }
 }
 
 // If this is a Git checkout, every tracked path must be explicitly reviewed.

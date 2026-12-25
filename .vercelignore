@@ -1,0 +1,26 @@
+# Deployment source must never include local private family material.
+# Vercel does not rely on the repository's .gitignore for every upload path.
+.git/
+.vercel/
+supabase/.temp
+node_modules/
+dist/
+.env
+.env.*
+*.log
+
+# Private dataset, forms, documentation, and local-only generators/tests.
+data/family.js
+README.local.md
+TEMPLATE-*.txt
+FORM-*.txt
+assets/foto
+tools/build-data.mjs
+tools/make-form.mjs
+tools/make-template.mjs
+tools/smoke-test.local.cjs
+
+# Do not upload local archives or backups.
+*.zip
+*.bak
+*.backup

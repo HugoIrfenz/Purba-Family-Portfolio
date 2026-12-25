@@ -52,7 +52,7 @@ The migration reads the ignored local dataset, uploads supported private photos,
 
 ## Vercel deployment
 
-Import the repository into Vercel. `vercel.json` runs `node tools/build-public.mjs` and publishes `dist/`; API routes remain serverless functions.
+Import the repository into Vercel. `vercel.json` runs `node tools/build-public.mjs` and publishes `dist/`; API routes remain serverless functions. Keep `.vercelignore` in the repository: Vercel source uploads can include local files that Git ignores, and this file explicitly excludes private datasets, forms, photos, local tests, and env files. Run a no-upload `vercel deploy --dry` and inspect its file list before deploying from a private workstation.
 
 Set these environment variables in Vercel:
 
